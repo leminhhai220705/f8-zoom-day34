@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+      const TodoList = () => {
+        const initialTasks = [];
+        const [newTask, setNewTask] = React.useState("");
+        const [tasks, setTasks] = React.useState(initialTasks);
+        const inputRef = React.useRef(null);
+
+        const handleFocus = () => {
+          inputRef.current.focus();
+        };
+
+        const handleAddTask = () => {
+          if (!newTask) return;
+          const newTasksUpdated = [...tasks];
+          const task = {
+            title: newTask.trim(),
+            isCompleted: true,
+          };
+          newTasksUpdated.unshift(task);
+          setTasks(newTasksUpdated);
+          setNewTask("");
+          setTimeout(() => {
+            handleFocus();
+          });
+        };
+
+        return (
+          <div style={{ padding: "10px 20px" }}>
+            <h1>TodoList</h1>
+            <div>
+              <label style={{ cursor: "pointer" }} htmlFor="input">
+                Enter the name's task:{" "}
+              </label>
+              <input
+                id="input"
+                type="text"
+                ref={inputRef}
+                value={newTask}
+                onChange={(e) => {
+                  setNewTask(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  e.key === "Enter" ? handleAddTask() : null;
+                }}
+              />
+              <button style={{ cursor: "pointer", marginLeft: "5px" }} onClick={handleAddTask}>
+                Add
+              </button>
+            </div>
+            <div style={{ marginTop: "10px" }}>
+              <span style={{ color: "blue", padding: "0 5px" }}>Total: {tasks.length} </span>
+              <span style={{ color: "green", padding: "0 5px" }}>
+                Completed: {tasks.filter((task) => task.isCompleted).length}{" "}
+              </span>
+              <span style={{ color: "red", padding: "0 5px" }}>
+                Rest: {tasks.filter((task) => !task.isCompleted).length}
+              </span>
+            </div>
+            {tasks.length ? (
+              <AllTasks tasks={tasks} setTasks={setTasks} />
+            ) : (
+              <span style={{ marginTop: "10px", color: "#333", fontStyle: "italic", display: "inline-block" }}>
+                Opps, have not detected any tasks so far! let's add one ^^
+              </span>
+            )}
+          </div>
+        );
+      };
+
+      const AllTasks = (props) => {
+        const { tasks, setTasks } = props;
+
+        return (
+          <ul style={{ paddingTop: "15px" }}>
+            {tasks.map((task, index) => {
+              return (
+                <li style={{ paddingTop: "15px" }} key={index}>
+                  <span style={{ textDecoration: task.isCompleted ? "" : "line-through" }}>{task.title}</span>
+                  <button
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: "5px",
+                      background: "none",
+                      border: "1px solid green",
+                      outline: "none",
+                      color: "green",
+                      borderRadius: "4px",
+                    }}
+                    onClick={(e) => {
+                      const newTasks = [...tasks];
+                      newTasks[index].isCompleted = !newTasks[index].isCompleted;
+                      setTasks(newTasks);
+                    }}
+                  >
+                    Mark to {task.isCompleted ? "Uncompleted" : "Completed"}
+                  </button>
+                  <button
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: "5px",
+                      background: "none",
+                      border: "1px solid red",
+                      outline: "none",
+                      color: "red",
+                      borderRadius: "4px",
+                    }}
+                    onClick={() => {
+                      const newTasks = [...tasks];
+                      newTasks.splice(index, 1);
+                      setTasks(newTasks);
+                    }}
+                  >
+                    Delete
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        );
+      };
+
+      const app = <TodoList />;
+      const root = ReactDOM.createRoot(document.querySelector("#root"));
+      root.render(app);
+    </script>
+  </body>
+</html>
